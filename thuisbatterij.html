@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thuisbatterij Advies & Simulator – Marc Eekhout</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js voor de interactieve terugverdientijdgrafiek -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Header & Navigatie -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <a href="index.html" title="Terug naar overzicht" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0 hover:opacity-90 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </a>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Thuisbatterij Dossier &amp; Simulator</h1>
+            <p class="text-xs text-slate-500">Marc Eekhout &bull; Situatieanalyse, Terugverdientijd &amp; Eaton Groepenkast (2026–2027)</p>
+          </div>
+        </div>
+
+        <!-- Navigatie Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+          <button onclick="switchTab('overzicht')" id="tab-btn-overzicht" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white transition whitespace-nowrap">
+            1. Situatie &amp; Advies
+          </button>
+          <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+            2. Terugverdientijd Simulator
+          </button>
+          <button onclick="switchTab('producten')" id="tab-btn-producten" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+            3. Productvergelijking
+          </button>
+          <button onclick="switchTab('groepenkast')" id="tab-btn-groepenkast" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
+            4. 3-Fase &amp; Groepenkast
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoofdcontainer -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Samenvattende Kernkaart -->
+    <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-2">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Kernadvies: Aanschaf in februari / maart 2027
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+            Zendure SolarFlow 2400 AC+ (~8,16 kWh) op Fase 2 (Groen)
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Wacht met aanschaf tot <strong>februari/maart 2027</strong>: Stedin plaatst dan de DSMR 5.0 slimme meter én verzwaart naar 3&times;25A, terwijl je vaste Budget Energie-contract in maart 2027 afloopt. Een modulaire 1-fase AC-batterij van ~8 kWh (~&euro; 2.000 bruto / ~&euro; 1.653 na btw-teruggave) verdient zich zelfs in een pessimistisch scenario in <strong>7 tot 9 jaar</strong> terug.
+          </p>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-2 gap-3">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Ideale Capaciteit</div>
+            <div class="text-lg sm:text-xl font-bold text-white mt-0.5">7 – 10 kWh</div>
+            <div class="text-[11px] text-emerald-300 mt-0.5">Optimaal bij 5,4 kWp PV</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Bruto Verbruik (incl. EV)</div>
+            <div class="text-lg sm:text-xl font-bold text-white mt-0.5">~6.850 kWh/jr</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">~4.700 kWh PV-opwek</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Terugverdientijd (Pess.)</div>
+            <div class="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5">~7 – 9 jaar</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Zendure 8,16 kWh (~&euro; 2.000)</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Beste Groep / Fase</div>
+            <div class="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5">Fase 2 (Groen)</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Reservegroep 5 of 8</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIE 1: SITUATIESCHETS, TIJDLIJN & CAPACITEITSADVIES -->
+    <section id="section-overzicht" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Huidige Situatie &amp; Meterstanden</h3>
+              <p class="text-xs text-slate-500">Gebaseerd op Google Drive sheet 'Meterstanden energieverbruik' &amp; installatiegegevens</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">5.400 Wp PV</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Zonnepanelen &amp; Omvormer</div>
+              <div class="text-sm font-bold text-slate-900 mt-1">18 panelen (5.400 Wp)</div>
+              <p class="text-xs text-slate-600 mt-1">1-fase <strong>SolarEdge HD-Wave</strong> (SE5000H/SE6000H uit 2019). Geschatte bruto opwek: <strong>~4.500 – 4.900 kWh/jaar</strong> (~4.700 kWh gem.).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Elektrische Auto</div>
+              <div class="text-sm font-bold text-slate-900 mt-1">Tesla Model Y Standard</div>
+              <p class="text-xs text-slate-600 mt-1">Verbruik <strong>~3.000 kWh/jaar</strong>, grotendeels overdag direct op zonnestroom geladen via Wall Connector (op dezelfde fase als PV).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Klimaat &amp; Koken</div>
+              <div class="text-sm font-bold text-slate-900 mt-1">Daikin Emura + Inductie</div>
+              <p class="text-xs text-slate-600 mt-1">Daikin Emura <strong>2MXM40A9</strong> multi-split airco's (koelen &amp; bijverwarmen) + inductiekookplaat (~7,2–7,4 kW op 2-fasen kookgroep).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Meter &amp; Groepenkast</div>
+              <div class="text-sm font-bold text-slate-900 mt-1">Eaton 3-fase voorbereid</div>
+              <p class="text-xs text-slate-600 mt-1">Nu nog analoge Ferrarismeter (1-fase). Wordt in <strong>februari 2027</strong> door Stedin vervangen door DSMR 5.0 slimme meter (3&times;25A).</p>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold text-slate-800 mb-2.5">Jaarlijkse Netto Meterstanden (Telwerk 2)</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-700 font-semibold">
+                  <tr>
+                    <th class="px-4 py-2.5">Periode</th>
+                    <th class="px-4 py-2.5">Beginstand</th>
+                    <th class="px-4 py-2.5">Eindstand</th>
+                    <th class="px-4 py-2.5">Netto Afname</th>
+                    <th class="px-4 py-2.5">Geschat Bruto Verbruik</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium">9-10-2024 t/m 11-10-2025</td>
+                    <td class="px-4 py-2.5 font-mono text-slate-600">55.585 kWh</td>
+                    <td class="px-4 py-2.5 font-mono text-slate-600">57.569 kWh</td>
+                    <td class="px-4 py-2.5 font-bold text-blue-700">1.984 kWh</td>
+                    <td class="px-4 py-2.5 text-slate-600">~6.684 kWh (incl. ~4.700 PV)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium">11-10-2025 t/m 24-10-2026</td>
+                    <td class="px-4 py-2.5 font-mono text-slate-600">57.569 kWh</td>
+                    <td class="px-4 py-2.5 font-mono text-slate-600">59.915 kWh</td>
+                    <td class="px-4 py-2.5 font-bold text-blue-700">2.346 kWh</td>
+                    <td class="px-4 py-2.5 text-slate-600">~7.046 kWh (incl. ~4.700 PV)</td>
+                  </tr>
+                  <tr class="bg-slate-50 font-semibold">
+                    <td class="px-4 py-2.5">Gemiddelde per jaar</td>
+                    <td class="px-4 py-2.5 text-slate-400">&mdash;</td>
+                    <td class="px-4 py-2.5 text-slate-400">&mdash;</td>
+                    <td class="px-4 py-2.5 text-slate-900">~2.165 kWh</td>
+                    <td class="px-4 py-2.5 text-emerald-700">~6.850 kWh/jaar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">* Telwerk 1 staat sinds eind 2021 stil op 53.443 kWh (enkele meter / saldering op één telwerk). Zonder EV-laadsessies verbruikt het huishouden buiten zonne-uren ca. 6–10 kWh per etmaal.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Stappenplan &amp; Tijdlijn</h3>
+            <ol class="relative border-l-2 border-blue-200 ml-3 mt-5 space-y-6">
+              <li class="ml-5">
+                <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-slate-200 rounded-full ring-4 ring-white text-[10
